@@ -1,0 +1,20 @@
+# Personal data: your food log, your body stats, your recipes
+by_day/*
+!by_day/.gitkeep
+profile.md
+recipes/*
+!recipes/.gitkeep
+
+# Downloaded food databases (large; rebuild with scripts/fetch_data.sh)
+data/
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Build and tool output
+node_modules/
+dist/
+__pycache__/
+*.pyc
+*.part
+.DS_Store
