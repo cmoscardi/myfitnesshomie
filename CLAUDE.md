@@ -93,7 +93,33 @@ The USDA datasets are the source of truth. Open Food Facts is a fallback only.
    ```
 7. **Record assumptions** in `by_day/assumptions_<date>.md` (mandatory — see below).
 8. **Show the day** with `python3 -I scripts/food.py day 2026-12-05` and give the user the
-   totals, plus a short list of the matches and assumptions you made, so they can correct you.
+   day summary table (below), plus a short list of the matches and assumptions you made, so they can correct you.
+
+### Day summary table (report after every log)
+
+Every time you log food or exercise (including corrections), end the reply with this table for that day,
+filled from `food.py day` and `profile.md`:
+
+```markdown
+**Today so far (2026-12-08)**
+
+| | Value |
+|---|---|
+| Eaten | 1,802 kcal |
+| Protein | 81.9 g (1.09 g/kg) |
+| Carbs | 310.9 g |
+| Fat | 27.1 g |
+| Burned (BMR 1,800 + bike 900) | 2,700 kcal |
+| **Deficit** | **about 900 kcal** |
+```
+
+- Heading: "Today so far (<date>)" for today; "<date>" (no "so far") for a past day.
+- Eaten / Protein / Carbs / Fat: the `TOTAL` row of `food.py day`.
+- Protein g/kg: protein ÷ body weight from `profile.md`, 2 decimals.
+- Burned = BMR from `profile.md` + each logged exercise kcal; name each activity in the label
+  (e.g. "BMR 1,800 + bike 900"). No exercise logged → "Burned (BMR 1,800)".
+- Deficit = Burned − Eaten, rounded to the nearest 10 and written "about N kcal".
+  If Eaten > Burned, label the row **Surplus** instead.
 
 Ask a question only when the answer would change the calories a lot (e.g. "pasta" with no
 amount, or "a salad" with unknown dressing). Otherwise assume, log, and state the assumption.
@@ -150,15 +176,14 @@ python3 -I scripts/food.py exercise --date 2026-12-05 --activity "45 min run" --
   `activity` is in the user's words; `kcal` is calories burned as a positive whole number.
 - Log the number exactly as given. If the user says which kind it is (e.g. "active" vs "total"
   calories), put that in `notes`.
-- Store `kcal` as NET (active) calories: burn above resting. If the user gives a total/gross number,
+- Store `kcal` as active calories: burn above resting. If the user gives a total/gross number,
   subtract resting burn = BMR / 24 × hours, with BMR from `profile.md`.
 - Cycling power-meter **kJ** (mechanical work): use 1 kJ ≈ 1 kcal gross (human efficiency ≈ 24 %
   cancels the 4.184 kJ/kcal factor), then subtract resting burn for the ride duration.
   Example: 2100 kJ, 3.5 h, BMR 1800 → 2100 − 1800/24 × 3.5 = 1838 kcal. Put the math in `notes`.
 - Add a bullet under an `## Exercise` heading in `by_day/assumptions_<date>.md`
   (date inferred, minutes not given, etc.; "kcal given by user, no assumptions" if none).
-- `food.py day` shows food, exercise, and EATEN / BURNED / NET (net = eaten − burned).
-  Report the net number to the user along with the food totals.
+- `food.py day` shows food and exercise. Report the day summary table (see "Day summary table") to the user.
 - Corrections: edit the exercise CSV directly, as for food.
 
 ## CSV format (`by_day/YYYY-MM-DD.csv`)
